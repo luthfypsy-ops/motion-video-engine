@@ -20,17 +20,27 @@
   },
   "video": {
     "fps": 30,
-    "defaultTemplate": "vertical-9x16",
+    "defaultTemplate": "b1-minimal-16x9",
     "templates": {
+      "b1-minimal-16x9": {
+        "width": 1920,
+        "height": 1080,
+        "label": "B1 Minimal Line Art 16:9 (YouTube / Explainer)"
+      },
+      "b1-minimal-9x16": {
+        "width": 1080,
+        "height": 1920,
+        "label": "B1 Minimal Line Art 9:16 (Reels / Shorts / TikTok)"
+      },
       "vertical-9x16": {
         "width": 1080,
         "height": 1920,
-        "label": "Vertical 9:16 (Reels / Shorts / TikTok)"
+        "label": "Dark Motion 9:16 (Reels / Shorts / TikTok)"
       },
       "landscape-16x9": {
         "width": 1920,
         "height": 1080,
-        "label": "Landscape 16:9 (YouTube / Explainer)"
+        "label": "Dark Motion 16:9 (YouTube / Explainer)"
       }
     }
   },

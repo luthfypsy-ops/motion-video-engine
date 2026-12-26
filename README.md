@@ -34,8 +34,10 @@ npx hyperframes render               → outputs/<nama>.mp4
 
 ## Template Tersedia
 
-- **`vertical-9x16`** — `1080×1920` (Instagram Reels, TikTok, YouTube Shorts)
-- **`landscape-16x9`** — `1920×1080` (YouTube, video explainer, presentasi)
+- **`b1-minimal-16x9`** *(Default)* — Gaya **[Stickman Video Director B1 · Minimal Line Art](https://github.com/doorlessai/stickman-video-director#b1)** (`1920×1080`, kertas `#FDFDFC` bergrid tipis, karakter stickman ekspresif garis tipis hitam, aksen spidol kuning/merah/hijau, caption tulisan tangan satu baris `#595F5A` tanpa kotak)
+- **`b1-minimal-9x16`** — Gaya **B1 · Minimal Line Art** versi vertikal (`1080×1920`, Reels/TikTok/Shorts)
+- **`vertical-9x16`** — Gaya Dark Motion modern (`1080×1920`, Reels/TikTok/Shorts)
+- **`landscape-16x9`** — Gaya Dark Motion modern (`1920×1080`, YouTube/Explainer)
 
 ---
 
@@ -44,7 +46,7 @@ npx hyperframes render               → outputs/<nama>.mp4
 1. Buka tab **Actions** di repository ini.
 2. Pilih workflow **Render Motion Video** → klik **Run workflow**.
 3. Isi parameter:
-   - `template`: `vertical-9x16` atau `landscape-16x9`
+   - `template`: `b1-minimal-16x9`, `b1-minimal-9x16`, `vertical-9x16`, atau `landscape-16x9`
    - `title`: judul video
    - `script`: teks narasi (tiap baris menjadi 1 scene card; kosongkan untuk memakai `examples/sample-id.txt`)
    - `voice`: `id-ID-ArdiNeural` (pria), `id-ID-GadisNeural` (wanita), atau suara Inggris
@@ -75,6 +77,14 @@ cd motion-video-engine
 bash scripts/setup.sh
 ```
 
+### Opsional: Pasang Skill Resmi Stickman Video Director (B1) + SFX Library
+
+Untuk memasang runtime asli `directing-stickman-videos` (`@napi-rs/canvas`, `sharp`, `b1-ui-kit.mjs`, aset referensi karakter B1, dan 890+ SFX/musik):
+
+```bash
+npm run setup:b1
+```
+
 ### Windows (PowerShell)
 
 ```powershell
@@ -91,23 +101,32 @@ npm run check
 
 ### Buat & render video demo
 
-**Vertikal 9:16 (Reels/Shorts/TikTok):**
+**B1 Minimal Line Art 16:9 (YouTube / Explainer):**
 ```bash
-npm run build:9x16
-npm run lint:9x16
-npm run render:9x16
+npm run build:b1-16x9
+npm run lint:b1-16x9
+npm run render:b1-16x9
 ```
 
-**Landscape 16:9 (YouTube):**
+**B1 Minimal Line Art 9:16 (Reels/Shorts/TikTok):**
 ```bash
+npm run build:b1-9x16
+npm run lint:b1-9x16
+npm run render:b1-9x16
+```
+
+**Dark Motion 9:16 & 16:9:**
+```bash
+npm run build:9x16
+npm run render:9x16
+
 npm run build:16x9
-npm run lint:16x9
 npm run render:16x9
 ```
 
 **Preview interaktif di browser:**
 ```bash
-npm run preview:9x16
+npm run preview:b1-16x9
 ```
 
 ### Contoh kustom dengan musik latar (BGM)

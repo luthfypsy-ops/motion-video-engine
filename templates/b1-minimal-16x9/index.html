@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+  <title>__VIDEO_TITLE__</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="root"
+    data-start="0"
+    data-width="1920"
+    data-height="1080"
+    data-fps="__VIDEO_FPS__"
+    data-duration="__VIDEO_DURATION__"
+  >
+    <!-- B1 Warm Near-White Paper (#FDFDFC) with subtle 96px grid (64px @ 1280x720) -->
+    <div id="paper-bg" class="paper-bg">
+      <div class="paper-grid"></div>
+      <div class="paper-caption-band"></div>
+    </div>
+
+    <!-- Top minimalist corner tag (optional subtle hand-drawn badge) -->
+    <div id="corner-layer" class="layer">
+      <div class="corner-header">
+        <span class="corner-tag">__VIDEO_TAG__</span>
+        <span class="corner-title">__VIDEO_TITLE__</span>
+      </div>
+    </div>
+
+    <!-- Main B1 storytelling stage (character left + hand-drawn headline & prop right) -->
+    <div id="b1-stage-layer" class="layer">
+      <div id="b1-stage" class="b1-stage"></div>
+    </div>
+
+    <!-- B1 authentic single-line gray handwriting narration captions (no box, no bounce) -->
+    <div id="b1-caption-layer" class="layer">
+      <div id="b1-caption-stage" class="b1-caption-stage"></div>
+    </div>
+
+    <!-- Subtle hand-drawn progress hairline inside paper zone -->
+    <div id="b1-progress-layer" class="layer">
+      <div class="b1-progress-track">
+        <div id="b1-progress-fill" class="b1-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Narration audio track (Edge TTS + FFmpeg loudnorm) -->
+    <audio
+      id="voiceover-audio"
+      src="./assets/voice.mp3"
+      data-start="0"
+      data-duration="__AUDIO_DURATION__"
+      data-track-index="1"
+    ></audio>
+  </div>
+
+  <script>
+    window.__COMPOSITION_DATA__ = __COMPOSITION_DATA_JSON__;
+  </script>
+  <script src="./stickman.js"></script>
+  <script src="./gsap.min.js"></script>
+  <script>
+    (function () {
+      const data = window.__COMPOSITION_DATA__ || {
+        totalDuration: Number("__VIDEO_DURATION__") || 10,
+        scenes: [],
+        captions: []
+      };
+      const total = Math.max(1, Number(data.totalDuration) || 10);
+      const stage = document.getElementById("b1-stage");
+      const capStage = document.getElementById("b1-caption-stage");
+      const { makeStickmanSvg, pickPose } = window.__B1_STICKMAN__;
+      const accents = ["#FDE047", "#86EFAC", "#BAE6FD", "#FCA5A5", "#DDD6FE"];
+
+      const sceneEls = (data.scenes || []).map((scene, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "b1-scene";
+        wrap.id = "b1-scene-" + (idx + 1);
+        wrap.style.opacity = "0";
+
+        const pose = scene.pose || pickPose(scene.title, idx);
+        const accentColor = accents[idx % accents.length];
+
+        const charCol = document.createElement("div");
+        charCol.className = "b1-char-col";
+        charCol.innerHTML = makeStickmanSvg(pose);
+
+        const contentCol = document.createElement("div");
+        contentCol.className = "b1-content-col";
+
+        const stepTag = document.createElement("div");
+        stepTag.className = "b1-step-pill";
+        stepTag.style.background = accentColor;
+        stepTag.textContent = "0" + (idx + 1);
+
+        const headline = document.createElement("h2");
+        headline.className = "b1-headline";
+        headline.textContent = scene.title;
+
+        const underlineSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        underlineSvg.setAttribute("class", "b1-underline");
+        underlineSvg.setAttribute("viewBox", "0 0 420 24");
+        underlineSvg.innerHTML = `<path d="M6 15 Q120 4 215 13 T414 10" fill="none" stroke="#EF4444" stroke-width="6" stroke-linecap="round"/>`;
+
+        const arrowSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        arrowSvg.setAttribute("class", "b1-arrow");
+        arrowSvg.setAttribute("viewBox", "0 0 120 60");
+        arrowSvg.innerHTML = `<path d="M8 46 Q48 10 104 26 M88 12 L108 26 L90 40" fill="none" stroke="#1c1917" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+        contentCol.appendChild(stepTag);
+        contentCol.appendChild(headline);
+        // Only show underline on key beats (first & last) to match B1 minimalist rule
+        if (idx === 0 || idx === (data.scenes || []).length - 1) {
+          contentCol.appendChild(underlineSvg);
+        }
+
+        wrap.appendChild(charCol);
+        wrap.appendChild(arrowSvg);
+        wrap.appendChild(contentCol);
+        stage.appendChild(wrap);
+
+        return {
+          wrap,
+          charCol,
+          contentCol,
+          stepTag,
+          arrowSvg,
+          start: scene.start,
+          end: scene.start + scene.duration
+        };
+      });
+
+      // Authentic B1 single-line stationary gray handwriting captions
+      const capEls = (data.captions || []).map((chunk, idx) => {
+        const el = document.createElement("div");
+        el.className = "b1-caption-line";
+        el.id = "b1-cap-" + (idx + 1);
+        el.style.opacity = "0";
+        el.textContent = (chunk.words || []).map((w) => w.word).join(" ");
+        capStage.appendChild(el);
+        return { el, start: chunk.start, end: chunk.end };
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Subtle hairline progress
+      tl.fromTo("#b1-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: total, ease: "none" }, 0);
+
+      // Scene reveals: planted stationary character + elastic springPop card/arrow
+      sceneEls.forEach(({ wrap, charCol, contentCol, stepTag, arrowSvg, start, end }) => {
+        const dur = Math.max(0.6, end - start);
+        const fadeOut = Math.min(0.24, dur * 0.16);
+
+        tl.set(wrap, { opacity: 1 }, start);
+        // Stationary feet: fade/scale gently from center without horizontal sliding
+        tl.fromTo(
+          charCol,
+          { opacity: 0, scale: 0.94, transformOrigin: "50% 95%" },
+          { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)" },
+          start
+        );
+        tl.fromTo(
+          stepTag,
+          { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" },
+          { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(1.8)" },
+          start + 0.08
+        );
+        tl.fromTo(
+          arrowSvg,
+          { opacity: 0, scale: 0.85, transformOrigin: "0% 50%" },
+          { opacity: 1, scale: 1, duration: 0.28, ease: "power2.out" },
+          start + 0.12
+        );
+        tl.fromTo(
+          contentCol,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" },
+          start + 0.1
+        );
+        tl.to(
+          wrap,
+          { opacity: 0, duration: fadeOut, ease: "power1.in" },
+          Math.max(start + 0.45, end - fadeOut)
+        );
+      });
+
+      // Stationary single-line gray captions (zero bounce, zero karaoke)
+      capEls.forEach(({ el, start, end }) => {
+        tl.set(el, { opacity: 1 }, start);
+        tl.set(el, { opacity: 0 }, Math.max(start + 0.12, end));
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    })();
+  </script>
+</body>
+</html>

@@ -20,9 +20,9 @@ if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; 
   echo "[..] Installing FFmpeg..."
   if command -v apt-get >/dev/null 2>&1; then
     if [ "$(id -u)" -eq 0 ]; then
-      apt-get update && apt-get install -y ffmpeg
+      apt-get update && apt-get install -y ffmpeg fonts-comic-neue fonts-inter
     else
-      sudo apt-get update && sudo apt-get install -y ffmpeg
+      sudo apt-get update && sudo apt-get install -y ffmpeg fonts-comic-neue fonts-inter
     fi
   elif command -v brew >/dev/null 2>&1; then
     brew install ffmpeg

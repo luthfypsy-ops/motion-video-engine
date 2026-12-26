@@ -164,8 +164,13 @@ def main() -> int:
         return 2
 
     for item in template_dir.iterdir():
-        if item.is_file():
-            shutil.copy2(item, project_dir / item.name)
+        dest = project_dir / item.name
+        if item.is_dir():
+            if dest.exists():
+                shutil.rmtree(dest)
+            shutil.copytree(item, dest)
+        elif item.is_file():
+            shutil.copy2(item, dest)
     ensure_local_gsap(project_dir)
 
     # 2. Edge TTS voiceover
@@ -247,7 +252,8 @@ def main() -> int:
     # 5. Inject composition data into index.html
     print("[4/4] Building HyperFrames composition...")
     scenes = split_into_scenes(narration, total_duration, words)
-    chunks = group_caption_chunks(words, max_words=4 if args.template == "vertical-9x16" else 6)
+    cap_words = 4 if "9x16" in args.template else 5 if args.template.startswith("b1-") else 6
+    chunks = group_caption_chunks(words, max_words=cap_words)
     template_meta = defaults["video"]["templates"][args.template]
 
     payload = {

@@ -19,10 +19,11 @@ outputs/*
 *.vtt
 *.ass
 
-# Whisper / HuggingFace / HyperFrames caches
+# Whisper / HuggingFace / HyperFrames caches & vendor clones
 .cache/
 .hyperframes/
 models/
+vendor/
 
 # OS & editors
 .DS_Store

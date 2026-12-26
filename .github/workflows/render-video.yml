@@ -4,11 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       template:
-        description: "Format video (vertical-9x16 atau landscape-16x9)"
+        description: "Format & gaya video"
         required: true
         type: choice
-        default: vertical-9x16
+        default: b1-minimal-16x9
         options:
+          - b1-minimal-16x9
+          - b1-minimal-9x16
           - vertical-9x16
           - landscape-16x9
       title:
@@ -107,18 +109,16 @@ jobs:
 
       - name: Lint HyperFrames templates
         run: |
-          mkdir -p /tmp/lint-9x16/assets /tmp/lint-16x9/assets
-          cp templates/vertical-9x16/* /tmp/lint-9x16/
-          cp node_modules/gsap/dist/gsap.min.js /tmp/lint-9x16/gsap.min.js
-          sed -i 's/__VIDEO_DURATION__/10.00/g; s/__AUDIO_DURATION__/9.00/g; s/__VIDEO_FPS__/30/g; s/__VIDEO_TITLE__/Demo/g; s/__VIDEO_TAG__/TAG/g; s/__COMPOSITION_DATA_JSON__/{"totalDuration":10,"scenes":[],"captions":[]}/g' /tmp/lint-9x16/index.html
-          touch /tmp/lint-9x16/assets/voice.mp3
-          npx hyperframes lint /tmp/lint-9x16
-
-          cp templates/landscape-16x9/* /tmp/lint-16x9/
-          cp node_modules/gsap/dist/gsap.min.js /tmp/lint-16x9/gsap.min.js
-          sed -i 's/__VIDEO_DURATION__/10.00/g; s/__AUDIO_DURATION__/9.00/g; s/__VIDEO_FPS__/30/g; s/__VIDEO_TITLE__/Demo/g; s/__VIDEO_TAG__/TAG/g; s/__COMPOSITION_DATA_JSON__/{"totalDuration":10,"scenes":[],"captions":[]}/g' /tmp/lint-16x9/index.html
-          touch /tmp/lint-16x9/assets/voice.mp3
-          npx hyperframes lint /tmp/lint-16x9
+          for tpl in b1-minimal-16x9 b1-minimal-9x16 vertical-9x16 landscape-16x9; do
+            OUT="/tmp/lint-$tpl"
+            rm -rf "$OUT"
+            mkdir -p "$OUT/assets"
+            cp -r "templates/$tpl/"* "$OUT/"
+            cp node_modules/gsap/dist/gsap.min.js "$OUT/gsap.min.js"
+            sed -i 's/__VIDEO_DURATION__/10.00/g; s/__AUDIO_DURATION__/9.00/g; s/__VIDEO_FPS__/30/g; s/__VIDEO_TITLE__/Demo/g; s/__VIDEO_TAG__/TAG/g; s/__COMPOSITION_DATA_JSON__/{"totalDuration":10,"scenes":[{"index":1,"title":"Halo","start":0,"duration":5}],"captions":[{"id":"cap-1","start":0,"end":2,"words":[{"word":"Halo","start":0,"end":0.5}]}]}/g' "$OUT/index.html"
+            touch "$OUT/assets/voice.mp3"
+            npx hyperframes lint "$OUT"
+          done
 
   render:
     name: Render MP4 Video
@@ -216,6 +216,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: motion-video-${{ inputs.template }}-${{ github.run_number }}
+          path: |
+            outputs/video.mp4
+            projects/ci-video/assets/transcript.json
+            projects/ci-video/assets/captions.srt
+            projects/ci-video/composition-data.json
+          retention-days: 14
+uts.template }}-${{ github.run_number }}
           path: |
             outputs/video.mp4
             projects/ci-video/assets/transcript.json
