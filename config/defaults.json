@@ -1,0 +1,41 @@
+{
+  "language": "id",
+  "tts": {
+    "voice": "id-ID-ArdiNeural",
+    "rate": "+0%",
+    "pitch": "+0Hz",
+    "volume": "+0%",
+    "alternativeVoices": {
+      "id_male": "id-ID-ArdiNeural",
+      "id_female": "id-ID-GadisNeural",
+      "en_male": "en-US-AndrewNeural",
+      "en_female": "en-US-AriaNeural"
+    }
+  },
+  "whisper": {
+    "model": "small",
+    "device": "cpu",
+    "computeType": "int8",
+    "language": "id"
+  },
+  "video": {
+    "fps": 30,
+    "defaultTemplate": "vertical-9x16",
+    "templates": {
+      "vertical-9x16": {
+        "width": 1080,
+        "height": 1920,
+        "label": "Vertical 9:16 (Reels / Shorts / TikTok)"
+      },
+      "landscape-16x9": {
+        "width": 1920,
+        "height": 1080,
+        "label": "Landscape 16:9 (YouTube / Explainer)"
+      }
+    }
+  },
+  "audio": {
+    "normalizeLufs": -14,
+    "tailPaddingSeconds": 0.8
+  }
+}

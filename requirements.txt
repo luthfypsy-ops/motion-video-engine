@@ -1,0 +1,4 @@
+# Edge TTS >= 7.0.0 required (6.x is rejected by Microsoft with HTTP 403)
+edge-tts>=7.0.0
+# Local Whisper transcription with word-level timestamps
+faster-whisper>=1.2.1

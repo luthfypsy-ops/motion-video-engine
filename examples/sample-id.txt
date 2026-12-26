@@ -1,0 +1,6 @@
+Tahukah kamu sekarang membuat video animasi tidak lagi harus manual frame demi frame?
+Dengan empat alat gratis ini, kamu bisa membangun mesin video otomatis langsung dari kode.
+HyperFrames mengubah HTML dan GSAP menjadi animasi video yang presisi.
+Edge TTS menghasilkan narasi suara Bahasa Indonesia yang natural tanpa API key.
+Whisper menyelaraskan setiap kata menjadi caption dinamis otomatis.
+Dan FFmpeg menggabungkan suara, animasi, dan video menjadi file MP4 siap tayang.

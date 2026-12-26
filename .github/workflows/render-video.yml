@@ -1,0 +1,224 @@
+name: Render Motion Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      template:
+        description: "Format video (vertical-9x16 atau landscape-16x9)"
+        required: true
+        type: choice
+        default: vertical-9x16
+        options:
+          - vertical-9x16
+          - landscape-16x9
+      title:
+        description: "Judul video"
+        required: true
+        type: string
+        default: "Motion Video Engine"
+      script:
+        description: "Naskah narasi (kosongkan untuk memakai examples/sample-id.txt)"
+        required: false
+        type: string
+        default: ""
+      voice:
+        description: "Suara Edge TTS"
+        required: true
+        type: choice
+        default: id-ID-ArdiNeural
+        options:
+          - id-ID-ArdiNeural
+          - id-ID-GadisNeural
+          - en-US-AndrewNeural
+          - en-US-AriaNeural
+      whisper_model:
+        description: "Model Whisper (faster-whisper)"
+        required: true
+        type: choice
+        default: base
+        options:
+          - tiny
+          - base
+          - small
+      language:
+        description: "Kode bahasa Whisper (id, en, atau auto)"
+        required: true
+        type: string
+        default: "id"
+      fps:
+        description: "Frame rate video (FPS)"
+        required: true
+        type: choice
+        default: "30"
+        options:
+          - "24"
+          - "30"
+          - "60"
+      quality:
+        description: "Kualitas render MP4"
+        required: true
+        type: choice
+        default: standard
+        options:
+          - draft
+          - standard
+          - high
+      skip_whisper:
+        description: "Lewati Whisper (pakai word boundary langsung dari Edge TTS agar lebih cepat)"
+        required: false
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Scripts & Templates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Python syntax
+        run: |
+          python -m py_compile scripts/tts.py scripts/transcribe.py scripts/audio_utils.py scripts/build_project.py
+
+      - name: Validate JSON configs
+        run: |
+          python -c "import json; json.load(open('config/defaults.json')); json.load(open('package.json')); json.load(open('.devcontainer/devcontainer.json'))"
+
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Lint HyperFrames templates
+        run: |
+          mkdir -p /tmp/lint-9x16/assets /tmp/lint-16x9/assets
+          cp templates/vertical-9x16/* /tmp/lint-9x16/
+          cp node_modules/gsap/dist/gsap.min.js /tmp/lint-9x16/gsap.min.js
+          sed -i 's/__VIDEO_DURATION__/10.00/g; s/__AUDIO_DURATION__/9.00/g; s/__VIDEO_FPS__/30/g; s/__VIDEO_TITLE__/Demo/g; s/__VIDEO_TAG__/TAG/g; s/__COMPOSITION_DATA_JSON__/{"totalDuration":10,"scenes":[],"captions":[]}/g' /tmp/lint-9x16/index.html
+          touch /tmp/lint-9x16/assets/voice.mp3
+          npx hyperframes lint /tmp/lint-9x16
+
+          cp templates/landscape-16x9/* /tmp/lint-16x9/
+          cp node_modules/gsap/dist/gsap.min.js /tmp/lint-16x9/gsap.min.js
+          sed -i 's/__VIDEO_DURATION__/10.00/g; s/__AUDIO_DURATION__/9.00/g; s/__VIDEO_FPS__/30/g; s/__VIDEO_TITLE__/Demo/g; s/__VIDEO_TAG__/TAG/g; s/__COMPOSITION_DATA_JSON__/{"totalDuration":10,"scenes":[],"captions":[]}/g' /tmp/lint-16x9/index.html
+          touch /tmp/lint-16x9/assets/voice.mp3
+          npx hyperframes lint /tmp/lint-16x9
+
+  render:
+    name: Render MP4 Video
+    if: github.event_name == 'workflow_dispatch'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install FFmpeg & font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-inter fonts-dejavu-core fonts-liberation
+
+      - name: Install Python dependencies (Edge TTS & faster-whisper)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install Node dependencies (HyperFrames & GSAP)
+        run: npm install
+
+      - name: Ensure Chrome Headless Shell
+        run: npx hyperframes browser ensure
+
+      - name: Prepare narration script
+        env:
+          INPUT_SCRIPT: ${{ inputs.script }}
+        run: |
+          if [ -n "$INPUT_SCRIPT" ]; then
+            printf '%s\n' "$INPUT_SCRIPT" > /tmp/narration.txt
+          else
+            cp examples/sample-id.txt /tmp/narration.txt
+          fi
+
+      - name: Build project (Edge TTS -> FFmpeg -> Whisper -> HyperFrames)
+        env:
+          INPUT_TEMPLATE: ${{ inputs.template }}
+          INPUT_TITLE: ${{ inputs.title }}
+          INPUT_VOICE: ${{ inputs.voice }}
+          INPUT_WHISPER_MODEL: ${{ inputs.whisper_model }}
+          INPUT_LANGUAGE: ${{ inputs.language }}
+          INPUT_FPS: ${{ inputs.fps }}
+          INPUT_SKIP_WHISPER: ${{ inputs.skip_whisper }}
+        run: |
+          EXTRA_ARGS=()
+          if [ "$INPUT_SKIP_WHISPER" = "true" ]; then
+            EXTRA_ARGS+=(--skip-whisper)
+          fi
+          python scripts/build_project.py \
+            --name ci-video \
+            --template "$INPUT_TEMPLATE" \
+            --title "$INPUT_TITLE" \
+            --script /tmp/narration.txt \
+            --voice "$INPUT_VOICE" \
+            --whisper-model "$INPUT_WHISPER_MODEL" \
+            --language "$INPUT_LANGUAGE" \
+            --fps "$INPUT_FPS" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Lint composition
+        run: npx hyperframes lint projects/ci-video
+
+      - name: Render MP4
+        env:
+          INPUT_FPS: ${{ inputs.fps }}
+          INPUT_QUALITY: ${{ inputs.quality }}
+        run: |
+          mkdir -p outputs
+          npx hyperframes render \
+            -c projects/ci-video \
+            -o outputs/video.mp4 \
+            --fps "$INPUT_FPS" \
+            --quality "$INPUT_QUALITY" \
+            --no-browser-gpu
+
+      - name: Inspect rendered MP4 with FFprobe
+        run: |
+          ffprobe -v error -show_format -show_streams outputs/video.mp4
+
+      - name: Upload video & transcript artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-video-${{ inputs.template }}-${{ github.run_number }}
+          path: |
+            outputs/video.mp4
+            projects/ci-video/assets/transcript.json
+            projects/ci-video/assets/captions.srt
+            projects/ci-video/composition-data.json
+          retention-days: 14

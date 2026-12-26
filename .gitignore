@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated video projects & renders
+projects/*
+!projects/.gitkeep
+outputs/*
+!outputs/.gitkeep
+*.mp4
+*.webm
+*.mov
+*.mp3
+*.wav
+*.srt
+*.vtt
+*.ass
+
+# Whisper / HuggingFace / HyperFrames caches
+.cache/
+.hyperframes/
+models/
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.env
+.env.local
+*.log
