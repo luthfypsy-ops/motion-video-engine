@@ -32,6 +32,16 @@
         "height": 1920,
         "label": "B1 Minimal Line Art 9:16 (Reels / Shorts / TikTok)"
       },
+      "b4-thriller-16x9": {
+        "width": 1920,
+        "height": 1080,
+        "label": "B4 Survival Thriller 16:9 (YouTube / Story)"
+      },
+      "b4-thriller-9x16": {
+        "width": 1080,
+        "height": 1920,
+        "label": "B4 Survival Thriller 9:16 (Reels / Shorts / TikTok)"
+      },
       "vertical-9x16": {
         "width": 1080,
         "height": 1920,

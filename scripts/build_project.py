@@ -252,7 +252,7 @@ def main() -> int:
     # 5. Inject composition data into index.html
     print("[4/4] Building HyperFrames composition...")
     scenes = split_into_scenes(narration, total_duration, words)
-    cap_words = 4 if "9x16" in args.template else 5 if args.template.startswith("b1-") else 6
+    cap_words = 4 if "9x16" in args.template else 5 if (args.template.startswith("b1-") or args.template.startswith("b4-")) else 6
     chunks = group_caption_chunks(words, max_words=cap_words)
     template_meta = defaults["video"]["templates"][args.template]
 

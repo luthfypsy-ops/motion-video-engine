@@ -11,6 +11,8 @@ on:
         options:
           - b1-minimal-16x9
           - b1-minimal-9x16
+          - b4-thriller-16x9
+          - b4-thriller-9x16
           - vertical-9x16
           - landscape-16x9
       title:
@@ -109,7 +111,7 @@ jobs:
 
       - name: Lint HyperFrames templates
         run: |
-          for tpl in b1-minimal-16x9 b1-minimal-9x16 vertical-9x16 landscape-16x9; do
+          for tpl in b1-minimal-16x9 b1-minimal-9x16 b4-thriller-16x9 b4-thriller-9x16 vertical-9x16 landscape-16x9; do
             OUT="/tmp/lint-$tpl"
             rm -rf "$OUT"
             mkdir -p "$OUT/assets"

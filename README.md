@@ -36,6 +36,8 @@ npx hyperframes render               → outputs/<nama>.mp4
 
 - **`b1-minimal-16x9`** *(Default)* — Gaya **[Stickman Video Director B1 · Minimal Line Art](https://github.com/doorlessai/stickman-video-director#b1)** (`1920×1080`, kertas `#FDFDFC` bergrid tipis, karakter stickman ekspresif garis tipis hitam, aksen spidol kuning/merah/hijau, caption tulisan tangan satu baris `#595F5A` tanpa kotak)
 - **`b1-minimal-9x16`** — Gaya **B1 · Minimal Line Art** versi vertikal (`1080×1920`, Reels/TikTok/Shorts)
+- **`b4-thriller-16x9`** — Gaya **[Stickman Video Director B4 · Survival Thriller](https://github.com/doorlessai/stickman-video-director#b4)** (`1920×1080`, malam dark-slate, kepala putih + sarung tangan putih, half-shadow, tipografi `#FFF3DF` + `#EE695B` font `Nunito`, caption satu baris ber-outline tanpa kotak)
+- **`b4-thriller-9x16`** — Gaya **B4 · Survival Thriller** versi vertikal (`1080×1920`, Reels/TikTok/Shorts)
 - **`vertical-9x16`** — Gaya Dark Motion modern (`1080×1920`, Reels/TikTok/Shorts)
 - **`landscape-16x9`** — Gaya Dark Motion modern (`1920×1080`, YouTube/Explainer)
 
@@ -46,7 +48,7 @@ npx hyperframes render               → outputs/<nama>.mp4
 1. Buka tab **Actions** di repository ini.
 2. Pilih workflow **Render Motion Video** → klik **Run workflow**.
 3. Isi parameter:
-   - `template`: `b1-minimal-16x9`, `b1-minimal-9x16`, `vertical-9x16`, atau `landscape-16x9`
+   - `template`: `b1-minimal-16x9`, `b1-minimal-9x16`, `b4-thriller-16x9`, `b4-thriller-9x16`, `vertical-9x16`, atau `landscape-16x9`
    - `title`: judul video
    - `script`: teks narasi (tiap baris menjadi 1 scene card; kosongkan untuk memakai `examples/sample-id.txt`)
    - `voice`: `id-ID-ArdiNeural` (pria), `id-ID-GadisNeural` (wanita), atau suara Inggris
@@ -77,9 +79,9 @@ cd motion-video-engine
 bash scripts/setup.sh
 ```
 
-### Opsional: Pasang Skill Resmi Stickman Video Director (B1) + SFX Library
+### Opsional: Pasang Skill Resmi Stickman Video Director (B1 & B4) + SFX Library
 
-Untuk memasang runtime asli `directing-stickman-videos` (`@napi-rs/canvas`, `sharp`, `b1-ui-kit.mjs`, aset referensi karakter B1, dan 890+ SFX/musik):
+Untuk memasang runtime asli `directing-stickman-videos` (`@napi-rs/canvas`, `sharp`, `b1-ui-kit.mjs`, aset referensi karakter B1/B4, dan 890+ SFX/musik):
 
 ```bash
 npm run setup:b1
@@ -101,32 +103,27 @@ npm run check
 
 ### Buat & render video demo
 
-**B1 Minimal Line Art 16:9 (YouTube / Explainer):**
+**B1 Minimal Line Art 16:9 / 9:16:**
 ```bash
-npm run build:b1-16x9
-npm run lint:b1-16x9
-npm run render:b1-16x9
+npm run build:b1-16x9 && npm run render:b1-16x9
+npm run build:b1-9x16 && npm run render:b1-9x16
 ```
 
-**B1 Minimal Line Art 9:16 (Reels/Shorts/TikTok):**
+**B4 Survival Thriller 16:9 / 9:16:**
 ```bash
-npm run build:b1-9x16
-npm run lint:b1-9x16
-npm run render:b1-9x16
+npm run build:b4-16x9 && npm run render:b4-16x9
+npm run build:b4-9x16 && npm run render:b4-9x16
 ```
 
 **Dark Motion 9:16 & 16:9:**
 ```bash
-npm run build:9x16
-npm run render:9x16
-
-npm run build:16x9
-npm run render:16x9
+npm run build:9x16 && npm run render:9x16
+npm run build:16x9 && npm run render:16x9
 ```
 
 **Preview interaktif di browser:**
 ```bash
-npm run preview:b1-16x9
+npm run preview:b4-16x9
 ```
 
 ### Contoh kustom dengan musik latar (BGM)

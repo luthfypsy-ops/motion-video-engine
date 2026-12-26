@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+  <title>__VIDEO_TITLE__</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div
+    id="root"
+    data-composition-id="root"
+    data-start="0"
+    data-width="1080"
+    data-height="1920"
+    data-fps="__VIDEO_FPS__"
+    data-duration="__VIDEO_DURATION__"
+  >
+    <div id="night-bg" class="night-bg">
+      <div class="night-planes"></div>
+      <div class="spotlight"></div>
+      <div class="vignette"></div>
+      <div class="half-shadow"></div>
+    </div>
+
+    <div id="b4-header-layer" class="layer">
+      <div class="b4-header">
+        <div class="b4-tag">
+          <span class="b4-rec-dot"></span>
+          <span>__VIDEO_TAG__</span>
+        </div>
+        <div class="b4-series-title">__VIDEO_TITLE__</div>
+      </div>
+    </div>
+
+    <div id="b4-stage-layer" class="layer">
+      <div id="b4-stage" class="b4-stage"></div>
+    </div>
+
+    <div id="b4-caption-layer" class="layer">
+      <div id="b4-caption-stage" class="b4-caption-stage"></div>
+    </div>
+
+    <div id="b4-progress-layer" class="layer">
+      <div class="b4-progress-track">
+        <div id="b4-progress-fill" class="b4-progress-fill"></div>
+      </div>
+    </div>
+
+    <audio
+      id="voiceover-audio"
+      src="./assets/voice.mp3"
+      data-start="0"
+      data-duration="__AUDIO_DURATION__"
+      data-track-index="1"
+    ></audio>
+  </div>
+
+  <script>
+    window.__COMPOSITION_DATA__ = __COMPOSITION_DATA_JSON__;
+  </script>
+  <script src="./b4-cast.js"></script>
+  <script src="./gsap.min.js"></script>
+  <script>
+    (function () {
+      const data = window.__COMPOSITION_DATA__ || {
+        totalDuration: Number("__VIDEO_DURATION__") || 10,
+        scenes: [],
+        captions: []
+      };
+      const total = Math.max(1, Number(data.totalDuration) || 10);
+      const stage = document.getElementById("b4-stage");
+      const capStage = document.getElementById("b4-caption-stage");
+      const { makeB4Svg, pickB4Pose, splitHookHeadline } = window.__B4_CAST__;
+
+      const sceneEls = (data.scenes || []).map((scene, idx) => {
+        const wrap = document.createElement("div");
+        wrap.className = "b4-scene";
+        wrap.id = "b4-scene-" + (idx + 1);
+        wrap.style.opacity = "0";
+
+        const textCol = document.createElement("div");
+        textCol.className = "b4-text-col";
+
+        const ruleBadge = document.createElement("div");
+        ruleBadge.className = "b4-rule-badge";
+        ruleBadge.textContent = idx === 0 ? "PERINGATAN" : "ATURAN " + String(idx).padStart(2, "0");
+
+        const { setup, payoff } = splitHookHeadline(scene.title);
+        const headline = document.createElement("h2");
+        headline.className = "b4-headline";
+        if (setup) {
+          const setupSpan = document.createElement("span");
+          setupSpan.className = "b4-setup";
+          setupSpan.textContent = setup + " ";
+          headline.appendChild(setupSpan);
+        }
+        const payoffSpan = document.createElement("span");
+        payoffSpan.className = "b4-payoff";
+        payoffSpan.textContent = payoff;
+        headline.appendChild(payoffSpan);
+
+        const bar = document.createElement("div");
+        bar.className = "b4-accent-bar";
+
+        textCol.appendChild(ruleBadge);
+        textCol.appendChild(headline);
+        textCol.appendChild(bar);
+
+        const castCol = document.createElement("div");
+        castCol.className = "b4-cast-col";
+        castCol.innerHTML = makeB4Svg(scene.pose || pickB4Pose(scene.title, idx));
+
+        wrap.appendChild(textCol);
+        wrap.appendChild(castCol);
+        stage.appendChild(wrap);
+
+        return {
+          wrap,
+          ruleBadge,
+          setupEl: headline.querySelector(".b4-setup"),
+          payoffEl: payoffSpan,
+          bar,
+          castCol,
+          start: scene.start,
+          end: scene.start + scene.duration
+        };
+      });
+
+      const capEls = (data.captions || []).map((chunk, idx) => {
+        const el = document.createElement("div");
+        el.className = "b4-caption-line";
+        el.id = "b4-cap-" + (idx + 1);
+        el.style.opacity = "0";
+        el.textContent = (chunk.words || []).map((w) => w.word).join(" ");
+        capStage.appendChild(el);
+        return { el, start: chunk.start, end: chunk.end };
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(".spotlight", { y: -40, opacity: 0.5 }, { y: 80, opacity: 0.85, duration: total, ease: "sine.inOut" }, 0);
+      tl.fromTo("#b4-progress-fill", { scaleX: 0 }, { scaleX: 1, duration: total, ease: "none" }, 0);
+
+      const pulseDur = 0.9;
+      for (let t = 0; t < total; t += pulseDur * 2) {
+        tl.to(".b4-rec-dot", { opacity: 0.25, duration: pulseDur, ease: "sine.inOut" }, t);
+        tl.to(".b4-rec-dot", { opacity: 1, duration: pulseDur, ease: "sine.inOut" }, Math.min(total, t + pulseDur));
+      }
+
+      sceneEls.forEach(({ wrap, ruleBadge, setupEl, payoffEl, bar, castCol, start, end }) => {
+        const dur = Math.max(0.6, end - start);
+        const fadeOut = Math.min(0.28, dur * 0.16);
+
+        tl.set(wrap, { opacity: 1 }, start);
+        tl.fromTo(
+          ruleBadge,
+          { opacity: 0, y: -14 },
+          { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" },
+          start
+        );
+        if (setupEl) {
+          tl.fromTo(
+            setupEl,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.28, ease: "power2.out" },
+            start + 0.08
+          );
+        }
+        tl.fromTo(
+          payoffEl,
+          { opacity: 0, scale: 1.14 },
+          { opacity: 1, scale: 1, duration: 0.24, ease: "power4.out" },
+          start + Math.min(0.3, dur * 0.24)
+        );
+        tl.fromTo(
+          bar,
+          { scaleX: 0, transformOrigin: "center center" },
+          { scaleX: 1, duration: 0.36, ease: "power3.out" },
+          start + 0.16
+        );
+        tl.fromTo(
+          castCol,
+          { opacity: 0, scale: 0.95, transformOrigin: "50% 95%" },
+          { opacity: 1, scale: 1, duration: 0.38, ease: "power2.out" },
+          start + 0.06
+        );
+        tl.to(
+          wrap,
+          { opacity: 0, duration: fadeOut, ease: "power1.in" },
+          Math.max(start + 0.5, end - fadeOut)
+        );
+      });
+
+      capEls.forEach(({ el, start, end }) => {
+        tl.set(el, { opacity: 1 }, start);
+        tl.set(el, { opacity: 0 }, Math.max(start + 0.12, end));
+      });
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["root"] = tl;
+    })();
+  </script>
+</body>
+</html>
